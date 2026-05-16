@@ -9,7 +9,7 @@ const rtcConfig = {
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
 };
 
-// 1. CHỨC NĂNG ĐĂNG NHẬP
+// 1. CHỨC NĂNG ĐĂNG NHẬP (Tối ưu cho giao diện Fullscreen PC)
 function login() {
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
@@ -20,16 +20,17 @@ function login() {
         // Ẩn hộp đăng nhập đi
         document.getElementById("loginBox").style.display = "none";
         
-        // Hiện khung chat (Sử dụng flex để ăn khớp giao diện)
+        // Hiện khung ứng dụng tổng (Sử dụng flex để ăn khớp giao diện 2 cột)
+        document.getElementById("mainApp").style.display = "flex";
         document.getElementById("chatBox").style.display = "flex";
         
-        // Hiện phân vùng chứa 2 ô hiển thị Video Call lên đầu
-        document.getElementById("videoArea").style.display = "grid";
-        document.getElementById("muteMicBtn").style.display = "inline-block";
-        document.getElementById("muteCamBtn").style.display = "inline-block";
+        // Đảm bảo hiển thị trạng thái nút bấm ban đầu chuẩn xác
+        document.getElementById("callBtn").style.display = "inline-block";
+        document.getElementById("muteMicBtn").style.display = "none";
+        document.getElementById("muteCamBtn").style.display = "none";
+        document.getElementById("hangupBtn").style.display = "none";
 
         socket.emit("register", username);
-        //setupWebcam();
     } else {
         alert("Sai tài khoản (demo: admin hoặc user2 / mật khẩu: 123)");
     }
@@ -70,11 +71,13 @@ function createPeerConnection() {
     };
 }
 
-// 4. GỌI VIDEO
 // 4. GỌI VIDEO (Bật cam xong mới phát tín hiệu gọi)
 async function startCall() {
+    // Thay đổi trạng thái hiển thị của các nút bấm điều khiển
     document.getElementById("callBtn").style.display = "none";
     document.getElementById("hangupBtn").style.display = "inline-block";
+    document.getElementById("muteMicBtn").style.display = "inline-block";
+    document.getElementById("muteCamBtn").style.display = "inline-block";
     
     // 1. Kích hoạt thiết bị phần cứng (Cam/Mic) trước
     await setupWebcam();
@@ -93,8 +96,11 @@ async function startCall() {
 
 // 5. NHẬN TÍN HIỆU VIDEO TỪ SERVER
 socket.on("video-offer", async (offer) => {
+    // Máy nhận cuộc gọi tự động cấu hình lại trạng thái các nút chức năng
     document.getElementById("callBtn").style.display = "none";
     document.getElementById("hangupBtn").style.display = "inline-block";
+    document.getElementById("muteMicBtn").style.display = "inline-block";
+    document.getElementById("muteCamBtn").style.display = "inline-block";
 
     // 1. Máy nhận cuộc gọi cũng phải tự động kích hoạt Cam/Mic của họ lên trước
     await setupWebcam();
@@ -125,14 +131,22 @@ function hangUp() {
     document.getElementById("localVideo").srcObject = null;
     document.getElementById("remoteVideo").srcObject = null;
     
-    // Reset lại trạng thái các nút bấm
+    // Reset lại trạng thái ẩn hiện của các nút bấm về ban đầu
     document.getElementById("callBtn").style.display = "inline-block";
     document.getElementById("hangupBtn").style.display = "none";
+    document.getElementById("muteMicBtn").style.display = "none";
+    document.getElementById("muteCamBtn").style.display = "none";
+    
+    // Phục hồi lại giao diện văn bản gốc của các nút điều hướng
     document.getElementById("muteMicBtn").innerText = "🎙️ Tắt Mic";
+    document.getElementById("muteMicBtn").style.backgroundColor = "#f1f2f6";
+    document.getElementById("muteMicBtn").style.color = "#333";
+    
     document.getElementById("muteCamBtn").innerText = "📷 Tắt Cam";
+    document.getElementById("muteCamBtn").style.backgroundColor = "#f1f2f6";
+    document.getElementById("muteCamBtn").style.color = "#333";
 }
 
-// 7. CHỨC NĂNG CHAT
 // 7. CHỨC NĂNG CHAT (Cập nhật nhận diện Link Video)
 function sendMessage() {
     const msg = document.getElementById("message").value;
@@ -193,7 +207,6 @@ socket.on("system", (msg) => {
 function toggleMic() {
     if (!localStream) return;
     
-    // Lấy track âm thanh đầu tiên
     const audioTrack = localStream.getAudioTracks()[0];
     if (audioTrack) {
         if (audioTrack.enabled) {
@@ -214,11 +227,10 @@ function toggleMic() {
 function toggleCam() {
     if (!localStream) return;
     
-    // Lấy track hình ảnh đầu tiên
     const videoTrack = localStream.getVideoTracks()[0];
     if (videoTrack) {
         if (videoTrack.enabled) {
-            videoTrack.enabled = false; // Tắt camera (Màn hình local sẽ đứng hình/đen)
+            videoTrack.enabled = false; // Tắt camera
             document.getElementById("muteCamBtn").innerText = "📷 Bật Cam";
             document.getElementById("muteCamBtn").style.backgroundColor = "#ff4757";
             document.getElementById("muteCamBtn").style.color = "white";

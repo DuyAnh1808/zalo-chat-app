@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Zalo Chat & Video Call</title>
+    <title>Zalo</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,40 +11,32 @@
         }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: #e5eedf;
+            background-color: #f4f5f7;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
         }
-        .container { 
-            width: 450px; 
-            height: 700px; /* Tăng nhẹ chiều cao để chứa cả Video Call và Chat */
+
+        .app-container { 
+            width: 100vw; 
+            height: 100vh;
             background: #ffffff;
+            display: flex;
+            overflow: hidden;
+        }
+        #loginBox {
+            width: 400px;
+            padding: 40px 30px;
+            background: white;
             border-radius: 12px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.15);
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-        }
-        h1 {
-            background-color: #0068ff;
-            color: white;
-            text-align: center;
-            padding: 15px;
-            font-size: 18px;
-            font-weight: 600;
-            flex-shrink: 0;
-        }
-
-        /* LOGIN BOX */
-        #loginBox {
-            padding: 40px 30px;
-            display: flex;
-            flex-direction: column;
             gap: 15px;
             justify-content: center;
-            height: 100%;
         }
         #loginBox input {
             width: 100%;
@@ -66,62 +58,86 @@
         }
         #loginBox button:hover { background-color: #0052cc; }
 
-        /* CHAT BOX CONTAINER */
+        /* CONTAINER CHỨA SAU KHI ĐĂNG NHẬP THÀNH CÔNG */
         #chatBox {
-            display: none; /* Hiện bằng JS khi vào ứng dụng */
-            flex-direction: column;
-            flex: 1;
-            overflow: hidden;
+            display: none; /* Sẽ chuyển thành display: flex bằng JS */
+            width: 100%;
+            height: 100%;
+            flex-direction: row; /* Chia làm 2 cột: Trái (Video) - Phải (Chat) */
         }
 
-        /* VIDEO CALL AREA */
+        /* ================== CỘT TRÁI: KHU VỰC VIDEO CALL (Chiếm 60% màn hình) ================== */
+        .video-workspace {
+            flex: 6; 
+            background: #1c1d21;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #2f3136;
+        }
         #videoArea {
-            display: none; /* Hiện bằng JS */
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            padding: 10px;
-            background: #202124;
-            flex-shrink: 0;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 camera nằm song song */
+            gap: 15px;
+            padding: 20px;
+            align-items: center;
+            background: #1c1d21;
         }
         video {
             width: 100%;
-            height: 130px;
-            background: #3c4043;
-            border-radius: 6px;
+            height: 100%;
+            max-height: 75vh;
+            background: #2f3136;
+            border-radius: 12px;
             object-fit: cover;
+            border: 2px solid #4f545c;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
+        /* Thanh công cụ điều khiển cuộc gọi dưới đáy cột trái */
         .video-controls {
-            grid-column: span 2;
+            height: 80px;
+            background: #2f3136;
             display: flex;
             justify-content: center;
-            gap: 8px;
-            margin-top: 4px;
+            align-items: center;
+            gap: 12px;
+            padding: 0 20px;
+            border-top: 1px solid #4f545c;
         }
         .video-controls button {
             border: none;
-            padding: 6px 14px;
-            border-radius: 20px;
+            padding: 12px 24px;
+            border-radius: 24px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 14px;
             transition: 0.2s;
         }
-        .btn-call { background-color: #2ed573; color: white; }
-        .btn-call:hover { background-color: #26af5f; }
-        .btn-hangup { background-color: #ff4757; color: white; }
-        .btn-hangup:hover { background-color: #e03d4b; }
-        .btn-toggle { background-color: #f1f2f6; color: #333; }
-        .btn-toggle:hover { background-color: #e4e5e9; }
 
-        /* MESSAGES AREA */
+        /* ================== CỘT PHẢI: KHU VỰC CHAT PC (Chiếm 40% màn hình) ================== */
+        .chat-workspace {
+            flex: 4;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+        }
+        h1 {
+            background-color: #0068ff;
+            color: white;
+            padding: 18px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
         #messages {
             flex: 1;
-            padding: 15px;
+            padding: 20px;
             overflow-y: auto;
             background-color: #f4f5f7;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
         .msg-container {
             display: flex;
@@ -130,90 +146,89 @@
         }
         .msg-item {
             background: white;
-            padding: 8px 14px;
+            padding: 10px 16px;
             border-radius: 8px;
-            max-width: 75%;
+            max-width: 80%;
             width: fit-content;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-            font-size: 14px;
-            line-height: 1.4;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            font-size: 14.5px;
+            line-height: 1.5;
             word-break: break-word;
         }
         .msg-system {
             text-align: center;
             color: #8e9aa0;
-            font-size: 12px;
+            font-size: 12.5px;
             font-style: italic;
-            margin: 4px 0;
+            margin: 6px 0;
             align-self: center;
         }
 
-        /* INPUT AREA */
+        /* Ô NHẬP TIN NHẮN DƯỚI CÙNG CỦA CỘT CHAT */
         .input-area {
             display: flex;
-            padding: 12px;
+            padding: 16px;
             background: white;
             border-top: 1px solid #eee;
-            gap: 8px;
+            gap: 12px;
             align-items: center;
             flex-shrink: 0;
         }
         .input-area input {
             flex: 1;
-            padding: 10px 16px;
+            padding: 12px 18px;
             border: 1px solid #e0e0e0;
-            border-radius: 20px;
+            border-radius: 24px;
             outline: none;
-            font-size: 14px;
+            font-size: 14.5px;
+            background: #f4f5f7;
+        }
+        .input-area input:focus {
+            background: #fff;
+            border-color: #0068ff;
         }
         .input-area button {
             background-color: #0068ff;
             color: white;
             border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
+            padding: 12px 24px;
+            border-radius: 24px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 14.5px;
             transition: 0.2s;
         }
         .input-area button:hover { background-color: #0052cc; }
         
-        .chat-shared-video {
+        /* CSS CHO CÁC LINK VIDEO ĐƯỢC CHIA SẺ TRONG PHÒNG CHAT */
+        .chat-shared-video, .chat-shared-iframe {
             width: 100%;
-            max-width: 280px;
-            max-height: 180px;
+            max-width: 340px;
+            height: 190px;
             margin-top: 8px;
+            border-radius: 8px;
+            display: block;
             background: #000;
-            border-radius: 6px;
-            display: block;
-        }
-        .chat-shared-iframe {
-            width: 100%;
-            max-width: 280px;
-            height: 160px;
-            margin-top: 8px;
-            border-radius: 6px;
-            display: block;
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1>Zalo Chat</h1>
 
-        <div id="loginBox">
-            <h3 style="text-align:center; color:#555;">Đăng nhập hệ thống</h3>
-            <input type="text" id="username" placeholder="Tên đăng nhập">
-            <input type="password" id="password" placeholder="Mật khẩu">
-            <button onclick="login()">Đăng nhập</button>
-        </div>
+    <div id="loginBox">
+        <h3 style="text-align:center; color:#333; font-size: 18px; font-weight: 600;">Đăng nhập hệ thống</h3>
+        <input type="text" id="username" placeholder="Tên đăng nhập">
+        <input type="password" id="password" placeholder="Mật khẩu">
+        <button onclick="login()">Đăng nhập</button>
+    </div>
 
+    <div class="app-container" id="mainApp" style="display: none;">
         <div id="chatBox">
-            <div id="videoArea">
-                <video id="localVideo" autoplay muted playsinline></video>
-                <video id="remoteVideo" autoplay playsinline></video>
+            
+            <div class="video-workspace">
+                <div id="videoArea" style="display: grid;"> <video id="localVideo" autoplay muted playsinline></video>
+                    <video id="remoteVideo" autoplay playsinline></video>
+                </div>
                 <div class="video-controls">
                     <button id="callBtn" class="btn-call" onclick="startCall()">📞 Gọi Video</button>
                     <button id="muteMicBtn" class="btn-toggle" onclick="toggleMic()" style="display:none;">🎙️ Tắt Mic</button>
@@ -222,12 +237,15 @@
                 </div>
             </div>
 
-            <div id="messages"></div>
-
-            <div class="input-area">
-                <input type="text" id="message" placeholder="Nhập tin nhắn..." onkeypress="if(event.key === 'Enter') sendMessage()">
-                <button onclick="sendMessage()">Gửi</button>
+            <div class="chat-workspace">
+                <h1>Zalo Chat</h1>
+                <div id="messages"></div>
+                <div class="input-area">
+                    <input type="text" id="message" placeholder="Nhập tin nhắn..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()">Gửi</button>
+                </div>
             </div>
+
         </div>
     </div>
 
